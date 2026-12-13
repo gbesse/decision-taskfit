@@ -182,7 +182,24 @@ export function rankCandidates(reports: TaskFitReport[]): TaskFitReport[] {
 export function evaluateCandidateByGroup(candidate:string,cases:TaskCase[],predictions:TaskPrediction[],options:EvaluationOptions={}){
  if(cases.some(c=>c.group!==undefined&&(typeof c.group!=='string'||!c.group)))throw new TypeError('Groupes invalides / Invalid groups / Grupos inválidos');
  const universe=options.labelUniverse??[...new Set(cases.map(c=>c.expected))];
- const global=evaluateCandidate(candidate,cases,predictions,{...options,labelUniverse:universe});const groups=new Map<string|undefined,TaskCase[]>();
- for(const c of cases){if(!groups.has(c.group))groups.set(c.group,[]);groups.get(c.group)!.push(c);}
- return {global,groups:[...groups].map(([group,subset])=>{const ids=new Set(subset.map(c=>c.id));return {group:group??null,report:evaluateCandidate(candidate,subset,predictions.filter(p=>ids.has(p.id)),{...options,labelUniverse:universe})};}),groupThresholdsRefit:false,simultaneousConfidenceGuarantee:false};
+ const global = evaluateCandidate(candidate, cases, predictions, {...options, labelUniverse: universe});
+ const groups = new Map<string | undefined, { cases: TaskCase[]; predictions: TaskPrediction[] }>();
+ const membership = new Map<string, string | undefined>();
+ for (const item of cases) {
+   if (!groups.has(item.group)) groups.set(item.group, {cases: [], predictions: []});
+   groups.get(item.group)!.cases.push(item);
+   membership.set(item.id, item.group);
+ }
+ for (const prediction of predictions) {
+   if (membership.has(prediction.id)) groups.get(membership.get(prediction.id))!.predictions.push(prediction);
+ }
+ return {
+   global,
+   groups: [...groups].map(([group, subset]) => ({
+     group: group ?? null,
+     report: evaluateCandidate(candidate, subset.cases, subset.predictions, {...options, labelUniverse: universe}),
+   })),
+   groupThresholdsRefit: false,
+   simultaneousConfidenceGuarantee: false,
+ };
 }
