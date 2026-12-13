@@ -63,3 +63,12 @@ FR : Évaluer les groupes dans le même univers de labels déclaré (labelUniver
 EN: Evaluate groups within the same declared labelUniverse without refitting thresholds.
 
 ES: Evaluar grupos en mismo labelUniverse declarado sin reajustar umbrales.
+
+
+## Mise à jour / Update / Actualización
+
+L’évaluation par groupe n’examine plus toutes les prédictions pour chaque groupe.
+
+Partition candidate predictions once for group evaluation.
+
+Particionar una sola vez las predicciones para la evaluación por grupos.
